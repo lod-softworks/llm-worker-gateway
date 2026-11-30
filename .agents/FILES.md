@@ -5,6 +5,7 @@
 - `Lod.LlmWorkerGateway.slnx`: solution structure for gateway, worker, contracts, and tests.
 - `src/Lod.LlmGateway.Gateway/Program.cs`: application startup, authentication/authorization policy configuration, and endpoint registration.
 - `src/Lod.LlmGateway.Gateway/Api/`: authentication handlers (`ApiKeyAuthenticationHandler.cs`, `WorkerApiKeyAuthenticationHandler.cs`), authorizer, and result helpers.
+- `src/Lod.LlmGateway.Gateway/Api/DataProtectionExtensions.cs`: Data Protection extension: sets the application name and key folder from `DataProtection:ApplicationName` and `DataProtection:KeysPath`; each is skipped when empty.
 - `src/Lod.LlmGateway.Gateway/Data/`: Entity Framework Core database context, schemas for telemetry records, and daily rollup logic.
 - `src/Lod.LlmGateway.Gateway/Handlers/`: request handlers for OpenAI chat completions, model lists, and LM Studio chat.
 - `src/Lod.LlmGateway.Gateway/Jobs/`: job routing, streaming chunk management, and worker job completion/failover dispatcher.
