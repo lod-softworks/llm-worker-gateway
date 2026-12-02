@@ -11,6 +11,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddAzureKeyVault();
 builder.Services.AddConfiguredDataProtection(builder.Configuration, "lod-llm-worker-gateway");
+builder.Services.AddConfiguredForwardedHeaders(builder.Configuration);
 
 builder.Services.Configure<Lod.LlmGateway.Gateway.Api.ApiKeyOptions>(
     builder.Configuration.GetSection("ApiKeys"));
@@ -65,6 +66,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 
 WebApplication app = builder.Build();
+
+app.UseForwardedHeaders();
 
 app.UseExceptionHandler(exceptionApp =>
 {
