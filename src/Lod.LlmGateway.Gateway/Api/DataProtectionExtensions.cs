@@ -6,22 +6,12 @@ namespace Lod.LlmGateway.Gateway.Api;
 
 public static class DataProtectionExtensions
 {
-    public static IServiceCollection AddConfiguredDataProtection(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddConfiguredDataProtection(this IServiceCollection services, IConfiguration configuration, string applicationName)
     {
-        string? applicationName = configuration["DataProtection:ApplicationName"];
+        ArgumentException.ThrowIfNullOrWhiteSpace(applicationName);
+
+        IDataProtectionBuilder dataProtection = services.AddDataProtection().SetApplicationName(applicationName);
         string? keysPath = configuration["DataProtection:KeysPath"];
-
-        if (string.IsNullOrWhiteSpace(applicationName) && string.IsNullOrWhiteSpace(keysPath))
-        {
-            return services;
-        }
-
-        IDataProtectionBuilder dataProtection = services.AddDataProtection();
-
-        if (!string.IsNullOrWhiteSpace(applicationName))
-        {
-            dataProtection.SetApplicationName(applicationName);
-        }
 
         if (!string.IsNullOrWhiteSpace(keysPath))
         {

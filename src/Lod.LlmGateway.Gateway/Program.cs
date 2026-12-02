@@ -10,7 +10,7 @@ using Scalar.AspNetCore;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddAzureKeyVault();
-builder.Services.AddConfiguredDataProtection(builder.Configuration);
+builder.Services.AddConfiguredDataProtection(builder.Configuration, "lod-llm-worker-gateway");
 
 builder.Services.Configure<Lod.LlmGateway.Gateway.Api.ApiKeyOptions>(
     builder.Configuration.GetSection("ApiKeys"));
