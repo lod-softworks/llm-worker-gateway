@@ -12,261 +12,261 @@
     IndexModel.BranchMetricWindow[] MetricWindows() => new[] { Model.AllTimeMetrics, Model.Last24HoursMetrics };
 }
 
-<div class="row justify-content-center">
-    <div class="col-12 col-xl-10">
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Registered workers and request telemetry for this gateway.</p>
+    </div>
+    @if (Model.IsDevelopment)
+    {
+        <a href="~/scalar" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-book me-1" aria-hidden="true"></i>API docs
+        </a>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-tile h-100">
+            <div class="card-body">
+                <div class="stat-tile-head">
+                    <span>Registered workers</span>
+                    <span class="stat-icon"><i class="bi bi-cpu" aria-hidden="true"></i></span>
+                </div>
+                <p class="stat-value">@Model.RegisteredWorkerCount</p>
+                <p class="stat-caption">Active gateway workers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header d-flex align-items-center gap-2">
+        <h2 class="section-title">
+            <i class="bi bi-pie-chart" aria-hidden="true"></i>
+            <span>Top Models</span>
+        </h2>
+        <button type="button"
+                class="btn btn-link btn-sm p-0 text-muted"
+                data-bs-toggle="modal"
+                data-bs-target="#topModelsInfoModal"
+                aria-label="Explain Top Models"
+                title="How Top Models is calculated">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="card-body">
         <div class="row g-4">
-            <div class="col-12">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body text-center py-5">
-                        <h5 class="card-title text-muted mb-3 d-flex justify-content-center align-items-center gap-2">
-                            <i class="bi bi-cpu" aria-hidden="true"></i>
-                            <span>Registered workers</span>
-                        </h5>
-                        <p class="display-4 fw-bold mb-0">@Model.RegisteredWorkerCount</p>
-                        <p class="small text-muted mt-2 mb-0">Active gateway workers</p>
+            @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
+            {
+                <div class="col-12 col-lg-6">
+                    <div class="metric-window-label">
+                        <i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i>
+                        <span>@window.Label</span>
                     </div>
-                </div>
-            </div>
-        </div>
-        @if (Model.IsDevelopment)
-        {
-            <div class="text-center mt-4">
-                <a href="~/scalar" class="btn btn-outline-primary">Open API docs (Scalar)</a>
-            </div>
-        }
-    </div>
-</div>
-
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-xl-10">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-center mb-3 d-flex justify-content-center align-items-center gap-2">
-                    <span>Top Models</span>
-                    <button type="button"
-                            class="btn btn-link btn-sm p-0 text-muted"
-                            data-bs-toggle="modal"
-                            data-bs-target="#topModelsInfoModal"
-                            aria-label="Explain Top Models"
-                            title="How Top Models is calculated">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    </button>
-                </h5>
-                <div class="row g-4">
-                    @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
-                    {
-                        <div class="col-12 col-lg-6">
-                            <h6 class="mb-3 text-center d-flex justify-content-center align-items-center gap-2">
-                                <i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i>
-                                <span>@window.Label</span>
-                            </h6>
-                            <div class="row g-3">
-                                @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
-                                {
-                                    <div class="col-12 col-md-6">
-                                        <div class="border rounded p-3 h-100">
-                                            <h6 class="small text-muted text-center d-flex justify-content-center align-items-center gap-2">
-                                                <i class="@branch.Icon" aria-hidden="true"></i>
-                                                <span>@branch.Label</span>
-                                            </h6>
-                                            @if (!branch.ModelPieChart.HasData)
-                                            {
-                                                <p class="text-muted mb-0">No model usage data yet.</p>
-                                            }
-                                            else
-                                            {
-                                                <div class="d-flex flex-column align-items-center gap-3">
-                                                    <div class="rounded-circle border flex-shrink-0"
-                                                         style="width: 150px; height: 150px; background: conic-gradient(@branch.ModelPieChart.Gradient);"
-                                                         role="img"
-                                                         aria-label="@window.Label @branch.Label model distribution pie chart">
-                                                    </div>
-                                                    <div class="w-100">
-                                                        @foreach (IndexModel.PieChartSegment segment in branch.ModelPieChart.Segments)
-                                                        {
-                                                            <div class="d-flex justify-content-between align-items-center mb-1 small">
-                                                                <span class="text-break me-2">
-                                                                    <span class="d-inline-block rounded-circle me-2 align-middle"
-                                                                          style="width: 10px; height: 10px; background-color: @segment.Color;"></span>
-                                                                    @segment.Label
-                                                                </span>
-                                                                <span class="text-nowrap">@segment.Percentage.ToString("0.0")%</span>
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            }
-                                        </div>
+                    <div class="row g-3">
+                        @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
+                        {
+                            <div class="col-12 col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="metric-branch-label">
+                                        <i class="@branch.Icon" aria-hidden="true"></i>
+                                        <span>@branch.Label</span>
                                     </div>
-                                }
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-xl-10">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-center mb-3 d-flex justify-content-center align-items-center gap-2">
-                    <span>Failover Rate</span>
-                    <button type="button"
-                            class="btn btn-link btn-sm p-0 text-muted"
-                            data-bs-toggle="modal"
-                            data-bs-target="#failoverRateInfoModal"
-                            aria-label="Explain Failover Rate"
-                            title="How Failover Rate is calculated">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    </button>
-                </h5>
-                <div class="row g-4">
-                    @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
-                    {
-                        <div class="col-12 col-lg-6">
-                            <h6 class="mb-3 text-center d-flex justify-content-center align-items-center gap-2"><i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i><span>@window.Label</span></h6>
-                            <div class="row g-3">
-                                @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
-                                {
-                                    <div class="col-12 col-md-6">
-                                        <div class="border rounded p-3 h-100">
-                                            <h6 class="small text-muted text-center d-flex justify-content-center align-items-center gap-2"><i class="@branch.Icon" aria-hidden="true"></i><span>@branch.Label</span></h6>
-                                            @if (!branch.FailoverRatePieChart.HasData)
-                                            {
-                                                <p class="text-muted mb-0">No failover success data yet.</p>
-                                            }
-                                            else
-                                            {
-                                                @foreach (IndexModel.PieChartSegment segment in branch.FailoverRatePieChart.Segments)
+                                    @if (!branch.ModelPieChart.HasData)
+                                    {
+                                        <p class="empty-state">No model usage data yet.</p>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-flex flex-column align-items-center gap-3">
+                                            <div class="donut-chart flex-shrink-0"
+                                                 style="background: conic-gradient(@branch.ModelPieChart.Gradient);"
+                                                 role="img"
+                                                 aria-label="@window.Label @branch.Label model distribution pie chart">
+                                            </div>
+                                            <div class="w-100">
+                                                @foreach (IndexModel.PieChartSegment segment in branch.ModelPieChart.Segments)
                                                 {
                                                     <div class="d-flex justify-content-between align-items-center mb-1 small">
                                                         <span class="text-break me-2">
-                                                            <span class="d-inline-block rounded-circle me-2 align-middle" style="width: 10px; height: 10px; background-color: @segment.Color;"></span>
+                                                            <span class="chart-legend-swatch" style="background-color: @segment.Color;"></span>
                                                             @segment.Label
                                                         </span>
-                                                        <span class="text-nowrap">@segment.Percentage.ToString("0.0")%</span>
+                                                        <span class="text-nowrap font-monospace">@segment.Percentage.ToString("0.0")%</span>
                                                     </div>
                                                 }
-                                            }
+                                            </div>
                                         </div>
-                                    </div>
-                                }
+                                    }
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
-            </div>
+            }
         </div>
     </div>
 </div>
 
-<div class="row justify-content-center mt-4">
-    <div class="col-12 col-xl-10">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-center mb-3">Average Tokens / Second by Model</h5>
-                <div class="row g-4">
-                    @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
-                    {
-                        <div class="col-12 col-lg-6">
-                            <h6 class="mb-3 text-center d-flex justify-content-center align-items-center gap-2"><i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i><span>@window.Label</span></h6>
-                            <div class="row g-3">
-                                @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
-                                {
-                                    <div class="col-12 col-md-6">
-                                        <div class="border rounded p-3 h-100">
-                                            <h6 class="small text-muted text-center d-flex justify-content-center align-items-center gap-2"><i class="@branch.Icon" aria-hidden="true"></i><span>@branch.Label</span></h6>
-                                            @if (branch.AverageTokensPerSecond.Count == 0)
-                                            {
-                                                <p class="text-muted mb-0">No token throughput data yet.</p>
-                                            }
-                                            else
-                                            {
-                                                <div class="table-responsive">
-                                                    <table class="table table-sm align-middle mb-0">
-                                                        <thead>
-                                                            <tr>
-                                                                <th scope="col">Model</th>
-                                                                <th scope="col" class="text-end">Avg tokens/sec</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            @foreach (IndexModel.ModelTokenRate rate in branch.AverageTokensPerSecond)
-                                                            {
-                                                                <tr>
-                                                                    <td class="text-break">@rate.Model</td>
-                                                                    <td class="text-end">@rate.AverageTokensPerSecond.ToString("0.00")</td>
-                                                                </tr>
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            }
-                                        </div>
-                                    </div>
-                                }
+<div class="card mt-4">
+    <div class="card-header d-flex align-items-center gap-2">
+        <h2 class="section-title">
+            <i class="bi bi-shuffle" aria-hidden="true"></i>
+            <span>Failover Rate</span>
+        </h2>
+        <button type="button"
+                class="btn btn-link btn-sm p-0 text-muted"
+                data-bs-toggle="modal"
+                data-bs-target="#failoverRateInfoModal"
+                aria-label="Explain Failover Rate"
+                title="How Failover Rate is calculated">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
+            {
+                <div class="col-12 col-lg-6">
+                    <div class="metric-window-label"><i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i><span>@window.Label</span></div>
+                    <div class="row g-3">
+                        @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
+                        {
+                            <div class="col-12 col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="metric-branch-label"><i class="@branch.Icon" aria-hidden="true"></i><span>@branch.Label</span></div>
+                                    @if (!branch.FailoverRatePieChart.HasData)
+                                    {
+                                        <p class="empty-state">No failover success data yet.</p>
+                                    }
+                                    else
+                                    {
+                                        @foreach (IndexModel.PieChartSegment segment in branch.FailoverRatePieChart.Segments)
+                                        {
+                                            <div class="d-flex justify-content-between align-items-center mb-1 small">
+                                                <span class="text-break me-2">
+                                                    <span class="chart-legend-swatch" style="background-color: @segment.Color;"></span>
+                                                    @segment.Label
+                                                </span>
+                                                <span class="text-nowrap font-monospace">@segment.Percentage.ToString("0.0")%</span>
+                                            </div>
+                                        }
+                                    }
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
-            </div>
+            }
         </div>
     </div>
 </div>
 
-<div class="row justify-content-center mt-4 mb-4">
-    <div class="col-12 col-xl-10">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-center mb-3 d-flex justify-content-center align-items-center gap-2">
-                    <span>Failed Requests</span>
-                    <button type="button"
-                            class="btn btn-link btn-sm p-0 text-muted"
-                            data-bs-toggle="modal"
-                            data-bs-target="#failedRequestsInfoModal"
-                            aria-label="Explain Failed Requests"
-                            title="How Failed Requests is calculated">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    </button>
-                </h5>
-                <div class="row g-4">
-                    @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
-                    {
-                        <div class="col-12 col-lg-6">
-                            <h6 class="mb-2 text-center d-flex justify-content-center align-items-center gap-2"><i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i><span>@window.Label</span></h6>
-                            <div class="row g-3">
-                                @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
-                                {
-                                    <div class="col-12 col-md-6">
-                                        <div class="border rounded p-3 h-100">
-                                            <h6 class="small text-muted text-center d-flex justify-content-center align-items-center gap-2"><i class="@branch.Icon" aria-hidden="true"></i><span>@branch.Label</span></h6>
-                                            @if (!branch.FailedRequestRate.HasData)
-                                            {
-                                                <p class="text-muted mb-0">No request data yet.</p>
-                                            }
-                                            else
-                                            {
-                                                <div class="d-flex align-items-end justify-content-between">
-                                                    <div>
-                                                        <div class="small text-muted">Failed request rate</div>
-                                                        <div class="fs-3 fw-bold">@branch.FailedRequestRate.Percentage.ToString("0.00")%</div>
-                                                    </div>
-                                                    <div class="small text-muted text-end">
-                                                        @branch.FailedRequestRate.FailedRequestCount of @branch.FailedRequestRate.TotalRequestCount requests
-                                                    </div>
-                                                </div>
-                                            }
+<div class="card mt-4">
+    <div class="card-header">
+        <h2 class="section-title">
+            <i class="bi bi-speedometer" aria-hidden="true"></i>
+            <span>Average Tokens / Second by Model</span>
+        </h2>
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
+            {
+                <div class="col-12 col-lg-6">
+                    <div class="metric-window-label"><i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i><span>@window.Label</span></div>
+                    <div class="row g-3">
+                        @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
+                        {
+                            <div class="col-12 col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="metric-branch-label"><i class="@branch.Icon" aria-hidden="true"></i><span>@branch.Label</span></div>
+                                    @if (branch.AverageTokensPerSecond.Count == 0)
+                                    {
+                                        <p class="empty-state">No token throughput data yet.</p>
+                                    }
+                                    else
+                                    {
+                                        <div class="table-responsive">
+                                            <table class="table table-sm align-middle mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Model</th>
+                                                        <th scope="col" class="text-end">Avg tokens/sec</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (IndexModel.ModelTokenRate rate in branch.AverageTokensPerSecond)
+                                                    {
+                                                        <tr>
+                                                            <td class="text-break">@rate.Model</td>
+                                                            <td class="text-end font-monospace">@rate.AverageTokensPerSecond.ToString("0.00")</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
                                         </div>
-                                    </div>
-                                }
+                                    }
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
-            </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header d-flex align-items-center gap-2">
+        <h2 class="section-title">
+            <i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+            <span>Failed Requests</span>
+        </h2>
+        <button type="button"
+                class="btn btn-link btn-sm p-0 text-muted"
+                data-bs-toggle="modal"
+                data-bs-target="#failedRequestsInfoModal"
+                aria-label="Explain Failed Requests"
+                title="How Failed Requests is calculated">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            @foreach (IndexModel.BranchMetricWindow window in MetricWindows())
+            {
+                <div class="col-12 col-lg-6">
+                    <div class="metric-window-label"><i class="@(GetWindowIcon(window.Label))" aria-hidden="true"></i><span>@window.Label</span></div>
+                    <div class="row g-3">
+                        @foreach (IndexModel.BranchMetrics branch in new[] { window.NonStream, window.Stream })
+                        {
+                            <div class="col-12 col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <div class="metric-branch-label"><i class="@branch.Icon" aria-hidden="true"></i><span>@branch.Label</span></div>
+                                    @if (!branch.FailedRequestRate.HasData)
+                                    {
+                                        <p class="empty-state">No request data yet.</p>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-flex align-items-end justify-content-between">
+                                            <div>
+                                                <div class="small text-muted">Failed request rate</div>
+                                                <div class="metric-figure">@branch.FailedRequestRate.Percentage.ToString("0.00")%</div>
+                                            </div>
+                                            <div class="small text-muted text-end">
+                                                @branch.FailedRequestRate.FailedRequestCount of @branch.FailedRequestRate.TotalRequestCount requests
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
         </div>
     </div>
 </div>
