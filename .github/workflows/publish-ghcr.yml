@@ -1,0 +1,60 @@
+name: Publish to GHCR
+run-name: Publish ${{ github.event.release.tag_name }} from ${{ github.event.release.target_commitish }}
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      commit: ${{ steps.checkout.outputs.commit }}
+
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build and test
+        run: |
+          dotnet build -c Release
+          dotnet test -c Release --no-build
+
+  publish:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: src/Lod.LlmGateway.Gateway/Lod.LlmGateway.Gateway.csproj
+            package-name: llm-worker-gateway
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-and-test.outputs.commit }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish ${{ matrix.package-name }}
+        uses: ./.github/actions/publish-ghcr
+        with:
+          project: ${{ matrix.project }}
+          package-name: ${{ matrix.package-name }}
+          release-tag: ${{ github.event.release.tag_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          container-user: root

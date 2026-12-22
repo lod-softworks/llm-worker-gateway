@@ -139,6 +139,7 @@ When a gateway Key Vault URI is configured, the gateway must load Azure Key Vaul
 - Development mode exposes OpenAPI JSON and Scalar API UI.
 - Local gateway development defaults should run with SQLite.
 - A GitHub Actions CI pipeline (`pr-build-test.yml`) to restore, build, and test pull requests.
+- Published GitHub releases must build and test the solution, then publish the Linux x64 gateway container to `ghcr.io/lod-softworks/llm-worker-gateway` with the release tag, commit SHA, and `latest` tags. Retain the five most recent image versions.
 
 ## 9) Non-Functional Requirements
 

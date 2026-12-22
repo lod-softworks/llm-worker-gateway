@@ -1,0 +1,56 @@
+name: Publish GHCR container
+description: Publish a .NET container image and prune old package versions.
+
+inputs:
+  project:
+    description: Path to the .NET project to publish
+    required: true
+  package-name:
+    description: GHCR container package name
+    required: true
+  release-tag:
+    description: GitHub release tag
+    required: true
+  token:
+    description: GitHub token with package write access
+    required: true
+  container-user:
+    description: Override the .NET SDK's default container user
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Authenticate with GHCR
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ inputs.token }}
+
+    - name: Publish container
+      shell: bash
+      env:
+        PROJECT_PATH: ${{ inputs.project }}
+        CONTAINER_REPOSITORY: ${{ github.repository_owner }}/${{ inputs.package-name }}
+        RELEASE_TAG: ${{ inputs.release-tag }}
+        ContainerUser: ${{ inputs.container-user }}
+      run: |
+        # Docker tags cannot contain the SemVer build metadata separator (+).
+        image_tag=${RELEASE_TAG//+/_}
+        export ContainerImageTags="latest;sha-$(git rev-parse HEAD);${image_tag}"
+
+        dotnet publish "$PROJECT_PATH" \
+          -c Release --os linux --arch x64 \
+          -t:PublishContainer \
+          -p:ContainerRegistry=ghcr.io \
+          -p:ContainerRepository="${CONTAINER_REPOSITORY,,}"
+
+    - name: Clean up old images
+      uses: actions/delete-package-versions@v5
+      with:
+        package-name: ${{ inputs.package-name }}
+        package-type: container
+        min-versions-to-keep: 5
+        token: ${{ inputs.token }}
